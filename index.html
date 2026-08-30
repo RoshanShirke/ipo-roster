@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>IPO Roster</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E3A5F">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IPO Roster">
+<style>
+  :root{
+    --paper:#F5F4EF;
+    --surface:#FFFFFF;
+    --ink:#1A2230;
+    --ink-soft:#63697A;
+    --border:#E3E0D6;
+    --navy:#1E3A5F;
+    --navy-soft:#E8EEF5;
+    --gold:#C9A227;
+    --gold-soft:#FBF3DD;
+    --success:#2F7D4F;
+    --success-soft:#E7F3EC;
+    --warning:#B8862B;
+    --warning-soft:#FBF2E1;
+    --danger:#B14A3D;
+    --danger-soft:#FBEAE7;
+    --radius:8px;
+    --shadow:0 1px 2px rgba(26,34,48,0.06), 0 4px 14px rgba(26,34,48,0.05);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;
+    line-height:1.45;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior-y:contain;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--paper);
+    padding-bottom:56px;
+  }
+
+  /* ---------- Header ---------- */
+  header.top{
+    padding:22px 18px 16px;
+    border-bottom:1px solid var(--border);
+    background:var(--paper);
+    position:sticky;
+    top:0;
+    z-index:5;
+  }
+  .brand{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:23px;
+    font-weight:700;
+    letter-spacing:0.2px;
+    color:var(--navy);
+    margin:0;
+  }
+  .brand-sub{
+    color:var(--ink-soft);
+    font-size:12.5px;
+    margin-top:2px;
+  }
+  .crumb-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:4px;
+  }
+  .icon-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:34px;
+    height:34px;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--navy);
+    cursor:pointer;
+  }
+  .icon-btn:active{background:var(--navy-soft);}
+  .icon-btn.tiny{width:28px;height:28px;}
+  .icon-btn svg{width:16px;height:16px;}
+  .screen-title{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:19px;
+    font-weight:700;
+    color:var(--navy);
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .breadcrumb{
+    color:var(--ink-soft);
+    font-size:12px;
+    margin-left:44px;
+  }
+  main{padding:16px 18px 8px;}
+
+  /* ---------- Lists ---------- */
+  .list{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .list .row:last-child{border-bottom:none;}
+  .row-main{flex:1; min-width:0; cursor:pointer;}
+  .row-main .name{font-size:15.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .row-main .meta{font-size:12px; color:var(--ink-soft); margin-top:3px;}
+  .row-actions{display:flex; gap:6px; flex-shrink:0;}
+  .empty{padding:30px 16px; text-align:center; color:var(--ink-soft); font-size:13.5px;}
+
+  .add-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px;
+    margin-top:14px;
+    box-shadow:var(--shadow);
+  }
+  .add-card .form-title{font-size:12.5px; font-weight:700; color:var(--navy); margin-bottom:10px;}
+  .form-field{margin-bottom:10px;}
+  .form-field:last-of-type{margin-bottom:0;}
+  .form-field label{display:block; font-size:11.5px; color:var(--ink-soft); margin-bottom:4px;}
+
+  input[type=text], input[type=number]{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    background:var(--paper);
+    font-size:14.5px;
+    color:var(--ink);
+  }
+  input:focus{outline:2px solid var(--navy); outline-offset:0; border-color:var(--navy);}
+
+  .btn{
+    padding:11px 16px;
+    border-radius:var(--radius);
+    border:1px solid var(--navy);
+    background:var(--navy);
+    color:#fff;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn:active{opacity:0.85;}
+  .btn.secondary{background:var(--surface); color:var(--navy);}
+  .btn.gold{background:var(--gold); border-color:var(--gold); color:#3A2E05;}
+  .btn.block{width:100%;}
+  .btn.small{padding:8px 12px; font-size:12.5px;}
+  .btn[disabled]{opacity:0.5; pointer-events:none;}
+
+  .confirm-row{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft);}
+
+  /* ---------- Table ---------- */
+  .table-wrap{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow-x:auto;
+    box-shadow:var(--shadow);
+  }
+  table{border-collapse:collapse; width:100%; min-width:640px; font-size:13px;}
+  th{
+    text-align:left; padding:11px 10px; background:var(--navy); color:#fff;
+    font-weight:600; font-size:11.5px; white-space:nowrap;
+  }
+  td{padding:10px; border-bottom:1px solid var(--border); vertical-align:middle; white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td.name-cell{white-space:normal; min-width:110px; font-weight:600;}
+
+  .badge{
+    display:inline-flex; align-items:center; padding:5px 10px; border-radius:999px;
+    font-size:11.5px; font-weight:700; cursor:pointer; border:none;
+  }
+  .badge.warn{background:var(--warning-soft); color:var(--warning);}
+  .badge.danger{background:var(--danger-soft); color:var(--danger);}
+  .badge.success{background:var(--success-soft); color:var(--success);}
+  .badge.neutral{background:#EFEDE4; color:var(--ink-soft);}
+
+  .check-toggle{
+    width:28px; height:28px; border-radius:var(--radius); border:1px solid var(--border);
+    background:var(--surface); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .check-toggle.on{background:var(--success); border-color:var(--success); color:#fff;}
+  .yn-toggle{
+    padding:6px 11px; border-radius:999px; font-size:11.5px; font-weight:700;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); cursor:pointer;
+  }
+  .yn-toggle.yes{background:var(--success-soft); color:var(--success); border-color:transparent;}
+  .del-cell{width:32px;}
+
+  /* ---------- Bottom action bar ---------- */
+  .bottom-actions{
+    display:flex; gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);
+  }
+  .bottom-actions .btn{flex:1;}
+
+  /* ---------- Modals ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(20,26,36,0.55);
+    display:flex; align-items:flex-end; justify-content:center; z-index:30;
+  }
+  .modal-sheet{
+    width:100%; max-width:480px; background:var(--paper);
+    border-radius:16px 16px 0 0; padding:18px 18px 26px; max-height:82vh; overflow-y:auto;
+    box-shadow:0 -8px 28px rgba(0,0,0,0.2);
+  }
+  .modal-title{font-family:Georgia,serif; font-size:18px; font-weight:700; color:var(--navy); margin-bottom:4px;}
+  .modal-sub{font-size:12.5px; color:var(--ink-soft); margin-bottom:14px;}
+  .modal-close{display:flex; justify-content:flex-end; margin-bottom:4px;}
+  .pan-table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  .pan-table th{background:var(--navy-soft); color:var(--navy); text-align:left; padding:8px 10px; font-size:11.5px;}
+  .pan-table td{padding:9px 10px; border-bottom:1px solid var(--border);}
+  .pan-table tr:last-child td{border-bottom:none;}
+  .radio-list .row{cursor:pointer;}
+  .radio-list .row.selected{background:var(--navy-soft);}
+  .note{font-size:12px; color:var(--ink-soft); margin-top:10px; text-align:center;}
+
+  /* ---------- Toast ---------- */
+  .save-toast{
+    position:fixed; left:50%; bottom:18px; transform:translate(-50%, 10px);
+    display:flex; align-items:center; gap:6px; padding:9px 15px; border-radius:999px;
+    background:var(--navy); color:#fff; font-size:12.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition:opacity 0.2s ease, transform 0.2s ease; z-index:50;
+  }
+  .save-toast svg{width:14px; height:14px; flex-shrink:0;}
+  .save-toast.show{opacity:1; transform:translate(-50%, 0);}
+
+  /* ---------- PIN lock screen ---------- */
+  .lock-screen{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:32px 24px; text-align:center; background:var(--navy);
+  }
+  .lock-logo{
+    width:64px; height:64px; border-radius:16px; background:var(--gold);
+    display:flex; align-items:center; justify-content:center; margin-bottom:22px;
+  }
+  .lock-logo svg{width:32px; height:32px; color:var(--navy);}
+  .lock-title{font-family:Georgia,serif; font-size:22px; font-weight:700; color:#fff; margin:0 0 6px;}
+  .lock-sub{font-size:13.5px; color:rgba(255,255,255,0.7); margin-bottom:30px;}
+  .pin-dots{display:flex; gap:16px; margin-bottom:34px;}
+  .pin-dot{
+    width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,0.5); background:transparent;
+    transition:background 0.15s ease, border-color 0.15s ease;
+  }
+  .pin-dot.filled{background:var(--gold); border-color:var(--gold);}
+  .pin-dot.error{background:var(--danger); border-color:var(--danger);}
+  .keypad{display:grid; grid-template-columns:repeat(3, 68px); gap:16px; justify-content:center;}
+  .keypad-btn{
+    width:68px; height:68px; border-radius:50%; border:1px solid rgba(255,255,255,0.18);
+    background:rgba(255,255,255,0.06); color:#fff; font-size:22px; font-weight:600;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .keypad-btn:active{background:rgba(255,255,255,0.16);}
+  .keypad-btn.ghost{background:transparent; border:none;}
+  .keypad-btn svg{width:22px; height:22px;}
+  .lock-error{color:#F3B3A6; font-size:13px; margin-top:-18px; margin-bottom:18px; min-height:16px;}
+  .forgot-link{
+    margin-top:28px; color:rgba(255,255,255,0.75); font-size:13px; text-decoration:underline; background:none; border:none; cursor:pointer;
+  }
+  .forgot-card{
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:12px;
+    padding:20px; max-width:340px; margin-top:10px;
+  }
+  .forgot-card p{color:rgba(255,255,255,0.85); font-size:13px; margin:0 0 16px;}
+  .forgot-card .btn{width:100%; margin-bottom:10px;}
+  .wipe-warn{color:#F3B3A6; font-size:12.5px; margin-top:6px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="saveToast" class="save-toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Saved</span></div>
+<input type="file" id="importFile" accept="application/json" style="display:none">
+<script>
+const ICONS = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  backspace: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>'
+};
+
+let state = { clients: [], ipos: [], people: [] };
+let nav = { screen: 'boot' };
+let ui = {
+  confirmDelete: null, editing: null, panModal:false, copyModal:false, copyTarget:null,
+  pinInput:'', pinDraft:'', pinError:'', forgotStage:'menu'
+};
+
+function uid(p){ return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return (s===undefined||s===null?'':String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- simple local hash for PIN (stored locally only, never transmitted) ---------- */
+function hashPin(pin){
+  let h = 5381;
+  const salted = 'iporoster-salt-' + pin;
+  for(let i=0;i<salted.length;i++){ h = ((h*33) ^ salted.charCodeAt(i)) >>> 0; }
+  return h.toString(16);
+}
+
+/* ---------- state persistence ---------- */
+function loadState(){
+  try{
+    const raw = localStorage.getItem('iporoster:data');
+    if(raw){ state = JSON.parse(raw); }
+    else { state = { clients: [], ipos: [], people: [] }; saveState(); }
+  }catch(e){
+    state = { clients: [], ipos: [], people: [] };
+    try{ saveState(); }catch(e2){}
+  }
+  const hasPin = !!localStorage.getItem('iporoster:pinHash');
+  nav.screen = hasPin ? 'lock' : 'createPin';
+  render();
+}
+
+function saveState(){
+  try{
+    localStorage.setItem('iporoster:data', JSON.stringify(state));
+    flashSavedToast();
+  }catch(e){ console.error('save failed', e); }
+}
+
+let toastTimer = null;
+function flashSavedToast(){
+  const toast = document.getElementById('saveToast');
+  if(!toast) return;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1100);
+}
+
+function go(screen, params){
+  nav = Object.assign({ screen }, params||{});
+  ui = { confirmDelete: null, editing: null, panModal:false, copyModal:false, copyTarget:null,
+         pinInput:'', pinDraft: ui.pinDraft||'', pinError:'', forgotStage:'menu' };
+  render();
+}
+
+/* ================= RENDER ================= */
+function render(){
+  const app = document.getElementById('app');
+  if(nav.screen === 'lock') app.innerHTML = renderPin('lock');
+  else if(nav.screen === 'createPin') app.innerHTML = renderPin('createPin');
+  else if(nav.screen === 'createPinConfirm') app.innerHTML = renderPin('createPinConfirm');
+  else if(nav.screen === 'forgot') app.innerHTML = renderForgot();
+  else if(nav.screen === 'clients') app.innerHTML = renderClients();
+  else if(nav.screen === 'ipos') app.innerHTML = renderIpos();
+  else if(nav.screen === 'ipoDetail') app.innerHTML = renderIpoDetail();
+  bindEvents();
+}
+
+/* ---------- PIN screens ---------- */
+function renderPin(mode){
+  const titles = {
+    lock: { t:'Enter your PIN', s:'Enter your 4-digit PIN to continue' },
+    createPin: { t:'Create a PIN', s:'Choose a 4-digit PIN to protect your data' },
+    createPinConfirm: { t:'Confirm your PIN', s:'Enter the same 4 digits again' }
+  };
+  const cfg = titles[mode];
+  const dots = [0,1,2,3].map(i => {
+    const filled = i < ui.pinInput.length;
+    const errClass = ui.pinError ? 'error' : '';
+    return `<div class="pin-dot ${filled?'filled':''} ${filled && errClass ? errClass : ''}"></div>`;
+  }).join('');
+
+  const keys = ['1','2','3','4','5','6','7','8','9','','0','back'];
+  const keypad = keys.map(k => {
+    if(k==='') return `<div></div>`;
+    if(k==='back') return `<button class="keypad-btn ghost" data-act="pinBackspace">${ICONS.backspace}</button>`;
+    return `<button class="keypad-btn" data-act="pinDigit" data-digit="${k}">${k}</button>`;
+  }).join('');
+
+  const forgot = mode==='lock' ? `<button class="forgot-link" data-act="goForgot">Forgot PIN?</button>` : '';
+
+  return `
+  <div class="lock-screen">
+    <div class="lock-logo">${ICONS.lock}</div>
+    <p class="lock-title">${cfg.t}</p>
+    <p class="lock-sub">${cfg.s}</p>
+    <div class="pin-dots">${dots}</div>
+    <div class="lock-error">${ui.pinError ? esc(ui.pinError) : ''}</div>
+    <div class="keypad">${keypad}</div>
+    ${forgot}
+  </div>`;
+}
+
+function renderForgot(){
+  if(ui.forgotStage === 'confirmWipe'){
+    return `
+    <div class="lock-screen">
+      <div class="lock-logo">${ICONS.lock}</div>
+      <p class="lock-title">Create a new PIN?</p>
+      <div class="forgot-card">
+        <p>This will permanently erase every client, IPO and person currently stored on this device. This cannot be undone unless you already exported a backup.</p>
+        <button class="btn gold block" data-act="doWipe">Yes, erase everything and set a new PIN</button>
+        <button class="btn secondary block" data-act="cancelWipe">Cancel</button>
+      </div>
+    </div>`;
+  }
+  return `
+  <div class="lock-screen">
+    <div class="lock-logo">${ICONS.lock}</div>
+    <p class="lock-title">Forgot your PIN</p>
+    <div class="forgot-card">
+      <p>For your security, the PIN can't be recovered. Export your current data first if you haven't already, then create a new PIN — this will erase everything currently stored on this device.</p>
+      <button class="btn secondary block" data-act="exportData">Export current data</button>
+      <button class="btn gold block" data-act="askWipe">Create new PIN (erases all data)</button>
+      <p class="wipe-warn"></p>
+    </div>
+    <button class="forgot-link" data-act="backToLock">Back to PIN entry</button>
+  </div>`;
+}
+
+/* ---------- Clients ---------- */
+function renderClients(){
+  const rows = state.clients.map(c => {
+    const ipoCount = state.ipos.filter(i => i.clientId === c.id).length;
+    if(ui.editing && ui.editing.type==='client' && ui.editing.id===c.id){
+      return `<div class="row">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <input type="text" id="editName" value="${esc(c.name)}" placeholder="Client name">
+          <input type="number" id="editBudget" value="${esc(c.budget||'')}" placeholder="Budget">
+        </div>
+        <button class="icon-btn tiny" data-act="saveClient" data-id="${c.id}">${ICONS.check}</button>
+        <button class="icon-btn tiny" data-act="cancelEdit">${ICONS.x}</button>
+      </div>`;
+    }
+    if(ui.confirmDelete && ui.confirmDelete.type==='client' && ui.confirmDelete.id===c.id){
+      return `<div class="row">
+        <div class="confirm-row" style="flex:1">Delete "${esc(c.name)}" and all its IPOs?</div>
+        <button class="icon-btn tiny" data-act="confirmDeleteClient" data-id="${c.id}">${ICONS.check}</button>
+        <button class="icon-btn tiny" data-act="cancelDelete">${ICONS.x}</button>
+      </div>`;
+    }
+    const budgetLine = c.budget ? `Budget: ₹${esc(Number(c.budget).toLocaleString('en-IN'))} · ` : '';
+    return `<div class="row">
+      <div class="row-main" data-act="openClient" data-id="${c.id}">
+        <div class="name">${esc(c.name)}</div>
+        <div class="meta">${budgetLine}${ipoCount} IPO${ipoCount===1?'':'s'}</div>
+      </div>
+      <div class="row-actions">
+        <button class="icon-btn tiny" data-act="editClient" data-id="${c.id}">${ICONS.pencil}</button>
+        <button class="icon-btn tiny" data-act="askDeleteClient" data-id="${c.id}">${ICONS.trash}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+  <header class="top">
+    <p class="brand">IPO Roster</p>
+    <p class="brand-sub">Clients</p>
+  </header>
+  <main>
+    <div class="list">
+      ${rows || `<div class="empty">No clients yet. Add one below to get started.</div>`}
+    </div>
+    <div class="add-card">
+      <div class="form-title">Add client</div>
+      <div class="form-field"><label>Name</label><input type="text" id="newClientName" placeholder="Client name"></div>
+      <div class="form-field"><label>Budget</label><input type="number" id="newClientBudget" placeholder="e.g. 500000"></div>
+      <button class="btn block" data-act="addClient">Add client</button>
+    </div>
+    <div class="bottom-actions">
+      <button class="btn secondary" data-act="exportData">Export backup</button>
+      <button class="btn secondary" data-act="triggerImport">Import backup</button>
+    </div>
+    <div class="bottom-actions" style="margin-top:10px">
+      <button class="btn gold block" data-act="generateReport">${ICONS.doc} Generate report (Word)</button>
+    </div>
+    <div class="note">Data stays on this device only. Export a backup now and then in case you clear browser data.</div>
+  </main>`;
+}
+
+/* ---------- IPOs ---------- */
+function renderIpos(){
+  const client = state.clients.find(c => c.id === nav.clientId);
+  if(!client){ go('clients'); return ''; }
+  const ipos = state.ipos.filter(i => i.clientId === client.id);
+
+  const rows = ipos.map(i => {
+    const peopleCount = state.people.filter(p => p.ipoId === i.id).length;
+    if(ui.editing && ui.editing.type==='ipo' && ui.editing.id===i.id){
+      return `<div class="row">
+        <input type="text" id="editInput" value="${esc(i.name)}" style="flex:1">
+        <button class="icon-btn tiny" data-act="saveIpoName" data-id="${i.id}">${ICONS.check}</button>
+        <button class="icon-btn tiny" data-act="cancelEdit">${ICONS.x}</button>
+      </div>`;
+    }
+    if(ui.confirmDelete && ui.confirmDelete.type==='ipo' && ui.confirmDelete.id===i.id){
+      return `<div class="row">
+        <div class="confirm-row" style="flex:1">Delete "${esc(i.name)}" and its people list?</div>
+        <button class="icon-btn tiny" data-act="confirmDeleteIpo" data-id="${i.id}">${ICONS.check}</button>
+        <button class="icon-btn tiny" data-act="cancelDelete">${ICONS.x}</button>
+      </div>`;
+    }
+    return `<div class="row">
+      <div class="row-main" data-act="openIpo" data-id="${i.id}">
+        <div class="name">${esc(i.name)}</div>
+        <div class="meta">${peopleCount} ${peopleCount===1?'person':'people'}</div>
+      </div>
+      <div class="row-actions">
+        <button class="icon-btn tiny" data-act="editIpo" data-id="${i.id}">${ICONS.pencil}</button>
+        <button class="icon-btn tiny" data-act="askDeleteIpo" data-id="${i.id}">${ICONS.trash}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+  <header class="top">
+    <div class="crumb-row">
+      <button class="icon-btn" data-act="goClients">${ICONS.back}</button>
+      <div class="screen-title">${esc(client.name)}</div>
+    </div>
+    <div class="breadcrumb">IPOs for this client</div>
+  </header>
+  <main>
+    <div class="list">
+      ${rows || `<div class="empty">No IPOs yet for ${esc(client.name)}. Add one below.</div>`}
+    </div>
+    <div class="add-card">
+      <div class="form-title">Add IPO</div>
+      <div class="form-field"><label>Name</label><input type="text" id="newIpoName" placeholder="IPO name"></div>
+      <button class="btn block" data-act="addIpo">Add IPO</button>
+    </div>
+  </main>`;
+}
+
+/* ---------- IPO detail ---------- */
+function allotmentBadge(p){
+  const s = p.allotmentStatus || 'Payment Required';
+  const cls = s === 'Awaiting Allotment' ? 'warn' : 'danger';
+  return `<button class="badge ${cls}" data-act="cycleAllotment" data-id="${p.id}">${esc(s)}</button>`;
+}
+function finalBadge(p){
+  const s = p.finalStatus || 'Pending';
+  if(s === 'Allotted') return `<button class="badge success" data-act="cycleFinal" data-id="${p.id}">Allotted</button>`;
+  if(s === 'Not Allotted') return `<button class="badge danger" data-act="cycleFinal" data-id="${p.id}">Not Allotted</button>`;
+  return `<button class="badge neutral" data-act="cycleFinal" data-id="${p.id}">Pending</button>`;
+}
+
+function renderIpoDetail(){
+  const ipo = state.ipos.find(i => i.id === nav.ipoId);
+  if(!ipo){ go('clients'); return ''; }
+  const client = state.clients.find(c => c.id === ipo.clientId);
+  const people = state.people.filter(p => p.ipoId === ipo.id);
+
+  let titleBlock;
+  if(ui.editing && ui.editing.type==='ipoTitle'){
+    titleBlock = `<div class="crumb-row">
+      <button class="icon-btn" data-act="goIpos" data-clientid="${client.id}">${ICONS.back}</button>
+      <input type="text" id="editInput" value="${esc(ipo.name)}" style="flex:1">
+      <button class="icon-btn tiny" data-act="saveIpoTitle" data-id="${ipo.id}">${ICONS.check}</button>
+      <button class="icon-btn tiny" data-act="cancelEdit">${ICONS.x}</button>
+    </div>`;
+  } else {
+    titleBlock = `<div class="crumb-row">
+      <button class="icon-btn" data-act="goIpos" data-clientid="${client.id}">${ICONS.back}</button>
+      <div class="screen-title">${esc(ipo.name)}</div>
+      <button class="icon-btn tiny" data-act="editIpoTitle" data-id="${ipo.id}">${ICONS.pencil}</button>
+    </div>`;
+  }
+
+  const tableRows = people.map((p, idx) => `
+    <tr>
+      <td>${idx+1}</td>
+      <td class="name-cell">${esc(p.name)}</td>
+      <td><button class="check-toggle ${p.applied?'on':''}" data-act="toggleApplied" data-id="${p.id}">${p.applied?ICONS.check:''}</button></td>
+      <td><button class="yn-toggle ${p.paymentMade?'yes':''}" data-act="togglePayment" data-id="${p.id}">${p.paymentMade?'Yes':'No'}</button></td>
+      <td>${allotmentBadge(p)}</td>
+      <td>${finalBadge(p)}</td>
+      <td class="del-cell">
+        ${ui.confirmDelete && ui.confirmDelete.type==='person' && ui.confirmDelete.id===p.id
+          ? `<button class="icon-btn tiny" data-act="confirmDeletePerson" data-id="${p.id}">${ICONS.check}</button>`
+          : `<button class="icon-btn tiny" data-act="askDeletePerson" data-id="${p.id}">${ICONS.trash}</button>`}
+      </td>
+    </tr>`).join('');
+
+  const table = people.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Sr</th><th>Name</th><th>Applied</th><th>Payment</th><th>Allotment Status</th><th>Final Status</th><th></th>
+        </tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>` : `<div class="list"><div class="empty">No one added yet for this IPO. Add a person below.</div></div>`;
+
+  const panModal = ui.panModal ? `
+    <div class="modal-overlay" data-act="closeModalOverlay">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-close"><button class="icon-btn" data-act="closePan">${ICONS.x}</button></div>
+        <div class="modal-title">PAN records</div>
+        <div class="modal-sub">${esc(ipo.name)} — visible only here</div>
+        ${people.length ? `<table class="pan-table"><thead><tr><th>Sr</th><th>Name</th><th>PAN No.</th></tr></thead><tbody>
+          ${people.map((p,idx)=>`<tr><td>${idx+1}</td><td>${esc(p.name)}</td><td>${esc(p.pan||'—')}</td></tr>`).join('')}
+        </tbody></table>` : `<div class="empty">No PAN records yet.</div>`}
+      </div>
+    </div>` : '';
+
+  const otherIpos = state.ipos.filter(i => i.id !== ipo.id);
+  const copyModal = ui.copyModal ? `
+    <div class="modal-overlay" data-act="closeModalOverlay">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-close"><button class="icon-btn" data-act="closeCopy">${ICONS.x}</button></div>
+        <div class="modal-title">Copy people to another IPO</div>
+        <div class="modal-sub">Copies all ${people.length} ${people.length===1?'person':'people'} (names and PAN) from ${esc(ipo.name)}. Statuses reset for the copy.</div>
+        <div class="list radio-list">
+          ${otherIpos.length ? otherIpos.map(i => {
+            const cl = state.clients.find(c => c.id === i.clientId);
+            return `<div class="row ${ui.copyTarget===i.id?'selected':''}" data-act="selectCopyTarget" data-id="${i.id}">
+              <div class="row-main"><div class="name">${esc(i.name)}</div><div class="meta">${cl?esc(cl.name):''}</div></div>
+              ${ui.copyTarget===i.id ? `<div>${ICONS.check}</div>` : ''}
+            </div>`;
+          }).join('') : `<div class="empty">No other IPOs to copy into yet.</div>`}
+        </div>
+        ${otherIpos.length ? `<button class="btn block" style="margin-top:14px" data-act="doCopy">Copy ${people.length} ${people.length===1?'person':'people'}</button>` : ''}
+      </div>
+    </div>` : '';
+
+  return `
+  <header class="top">
+    ${titleBlock}
+    <div class="breadcrumb">${esc(client.name)}</div>
+  </header>
+  <main>
+    ${table}
+    <div class="add-card">
+      <div class="form-title">Add person</div>
+      <div class="form-field"><label>Name</label><input type="text" id="newPersonName" placeholder="Full name"></div>
+      <div class="form-field"><label>PAN number</label><input type="text" id="newPersonPan" placeholder="ABCDE1234F"></div>
+      <button class="btn block" data-act="addPerson">Add to list</button>
+    </div>
+    <div class="bottom-actions">
+      <button class="btn secondary" data-act="openPan">${ICONS.eye} View PAN</button>
+      <button class="btn secondary" data-act="openCopy">${ICONS.copy} Copy people</button>
+    </div>
+  </main>
+  ${panModal}
+  ${copyModal}
+  `;
+}
+
+/* ================= EVENTS ================= */
+function bindEvents(){
+  document.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click', onAction));
+
+  const editInput = document.getElementById('editInput');
+  if(editInput){ editInput.focus(); editInput.select(); }
+  const editName = document.getElementById('editName');
+  if(editName){ editName.focus(); }
+
+  const newClientName = document.getElementById('newClientName');
+  if(newClientName) newClientName.addEventListener('keydown', e => { if(e.key==='Enter') addClient(); });
+  const newIpoName = document.getElementById('newIpoName');
+  if(newIpoName) newIpoName.addEventListener('keydown', e => { if(e.key==='Enter') addIpo(); });
+  const newPersonPan = document.getElementById('newPersonPan');
+  if(newPersonPan) newPersonPan.addEventListener('keydown', e => { if(e.key==='Enter') addPerson(); });
+
+  const importFile = document.getElementById('importFile');
+  if(importFile && !importFile._bound){
+    importFile._bound = true;
+    importFile.addEventListener('change', e => { if(e.target.files[0]) importData(e.target.files[0]); });
+  }
+
+  document.onkeydown = (e) => {
+    if(nav.screen==='lock' || nav.screen==='createPin' || nav.screen==='createPinConfirm'){
+      if(e.key >= '0' && e.key <= '9') pinDigit(e.key);
+      else if(e.key === 'Backspace') pinBackspace();
+    }
+  };
+}
+
+function onAction(e){
+  const el = e.currentTarget;
+  const act = el.dataset.act;
+  const id = el.dataset.id;
+  e.stopPropagation();
+  const actions = {
+    // PIN
+    pinDigit: () => pinDigit(el.dataset.digit),
+    pinBackspace: () => pinBackspace(),
+    goForgot: () => { nav.screen='forgot'; ui.forgotStage='menu'; render(); },
+    backToLock: () => { nav.screen='lock'; ui.pinInput=''; ui.pinError=''; render(); },
+    askWipe: () => { ui.forgotStage='confirmWipe'; render(); },
+    cancelWipe: () => { ui.forgotStage='menu'; render(); },
+    doWipe: () => wipeAndReset(),
+
+    // Clients
+    openClient: () => go('ipos', { clientId: id }),
+    goClients: () => go('clients'),
+    editClient: () => { ui.editing = { type:'client', id }; render(); },
+    saveClient: () => {
+      const name = document.getElementById('editName').value.trim();
+      const budget = document.getElementById('editBudget').value;
+      if(name){ const c = state.clients.find(x=>x.id===id); c.name=name; c.budget = budget?Number(budget):''; saveState(); }
+      ui.editing=null; render();
+    },
+    askDeleteClient: () => { ui.confirmDelete = { type:'client', id }; render(); },
+    confirmDeleteClient: () => {
+      const ipoIds = state.ipos.filter(i=>i.clientId===id).map(i=>i.id);
+      state.ipos = state.ipos.filter(i=>i.clientId!==id);
+      state.people = state.people.filter(p=>!ipoIds.includes(p.ipoId));
+      state.clients = state.clients.filter(c=>c.id!==id);
+      saveState(); go('clients');
+    },
+    cancelDelete: () => { ui.confirmDelete=null; render(); },
+    cancelEdit: () => { ui.editing=null; render(); },
+    addClient: () => addClient(),
+    exportData: () => exportData(),
+    triggerImport: () => document.getElementById('importFile').click(),
+    generateReport: () => generateReport(),
+
+    // IPOs
+    goIpos: () => go('ipos', { clientId: el.dataset.clientid }),
+    openIpo: () => go('ipoDetail', { clientId: nav.clientId, ipoId: id }),
+    editIpo: () => { ui.editing = { type:'ipo', id }; render(); },
+    saveIpoName: () => { const v = document.getElementById('editInput').value.trim(); if(v){ const i = state.ipos.find(x=>x.id===id); i.name=v; saveState(); } ui.editing=null; render(); },
+    askDeleteIpo: () => { ui.confirmDelete = { type:'ipo', id }; render(); },
+    confirmDeleteIpo: () => {
+      state.people = state.people.filter(p=>p.ipoId!==id);
+      state.ipos = state.ipos.filter(i=>i.id!==id);
+      saveState(); ui.confirmDelete=null; go('ipos', { clientId: nav.clientId });
+    },
+    addIpo: () => addIpo(),
+    editIpoTitle: () => { ui.editing = { type:'ipoTitle', id }; render(); },
+    saveIpoTitle: () => { const v = document.getElementById('editInput').value.trim(); if(v){ const i = state.ipos.find(x=>x.id===id); i.name=v; saveState(); } ui.editing=null; render(); },
+
+    // People
+    toggleApplied: () => { const p = state.people.find(x=>x.id===id); p.applied = !p.applied; saveState(); render(); },
+    togglePayment: () => { const p = state.people.find(x=>x.id===id); p.paymentMade = !p.paymentMade; saveState(); render(); },
+    cycleAllotment: () => {
+      const p = state.people.find(x=>x.id===id);
+      p.allotmentStatus = (p.allotmentStatus === 'Awaiting Allotment') ? 'Payment Required' : 'Awaiting Allotment';
+      saveState(); render();
+    },
+    cycleFinal: () => {
+      const p = state.people.find(x=>x.id===id);
+      const order = ['Pending','Allotted','Not Allotted'];
+      p.finalStatus = order[(order.indexOf(p.finalStatus||'Pending')+1)%order.length];
+      saveState(); render();
+    },
+    askDeletePerson: () => { ui.confirmDelete = { type:'person', id }; render(); },
+    confirmDeletePerson: () => { state.people = state.people.filter(p=>p.id!==id); saveState(); ui.confirmDelete=null; render(); },
+    addPerson: () => addPerson(),
+
+    openPan: () => { ui.panModal = true; render(); },
+    closePan: () => { ui.panModal = false; render(); },
+    openCopy: () => { ui.copyModal = true; ui.copyTarget=null; render(); },
+    closeCopy: () => { ui.copyModal = false; render(); },
+    closeModalOverlay: () => { ui.panModal=false; ui.copyModal=false; render(); },
+    selectCopyTarget: () => { ui.copyTarget = id; render(); },
+    doCopy: () => doCopy()
+  };
+  if(actions[act]) actions[act]();
+}
+
+/* ---------- PIN logic ---------- */
+function pinDigit(d){
+  if(ui.pinInput.length >= 4) return;
+  ui.pinInput += d;
+  ui.pinError = '';
+  render();
+  if(ui.pinInput.length === 4){ setTimeout(handlePinComplete, 120); }
+}
+function pinBackspace(){
+  ui.pinInput = ui.pinInput.slice(0, -1);
+  ui.pinError = '';
+  render();
+}
+function handlePinComplete(){
+  if(nav.screen === 'lock'){
+    const stored = localStorage.getItem('iporoster:pinHash');
+    if(hashPin(ui.pinInput) === stored){
+      go('clients');
+    } else {
+      ui.pinError = 'Incorrect PIN';
+      render();
+      setTimeout(() => { ui.pinInput=''; ui.pinError=''; render(); }, 700);
+    }
+  } else if(nav.screen === 'createPin'){
+    ui.pinDraft = ui.pinInput;
+    ui.pinInput = '';
+    nav.screen = 'createPinConfirm';
+    render();
+  } else if(nav.screen === 'createPinConfirm'){
+    if(ui.pinInput === ui.pinDraft){
+      localStorage.setItem('iporoster:pinHash', hashPin(ui.pinInput));
+      go('clients');
+    } else {
+      ui.pinError = "PINs didn't match — try again";
+      render();
+      setTimeout(() => {
+        ui.pinInput=''; ui.pinDraft=''; ui.pinError='';
+        nav.screen = 'createPin';
+        render();
+      }, 900);
+    }
+  }
+}
+function wipeAndReset(){
+  state = { clients: [], ipos: [], people: [] };
+  saveState();
+  localStorage.removeItem('iporoster:pinHash');
+  ui = { confirmDelete: null, editing: null, panModal:false, copyModal:false, copyTarget:null,
+         pinInput:'', pinDraft:'', pinError:'', forgotStage:'menu' };
+  nav.screen = 'createPin';
+  render();
+}
+
+/* ---------- CRUD helpers ---------- */
+function addClient(){
+  const nameInput = document.getElementById('newClientName');
+  const budgetInput = document.getElementById('newClientBudget');
+  const name = nameInput.value.trim();
+  const budget = budgetInput.value;
+  if(!name) return;
+  state.clients.push({ id: uid('c'), name, budget: budget ? Number(budget) : '' });
+  saveState(); nameInput.value=''; budgetInput.value=''; render();
+}
+function addIpo(){
+  const input = document.getElementById('newIpoName');
+  const v = input.value.trim();
+  if(!v) return;
+  state.ipos.push({ id: uid('i'), clientId: nav.clientId, name: v });
+  saveState(); input.value=''; render();
+}
+function addPerson(){
+  const nameInput = document.getElementById('newPersonName');
+  const panInput = document.getElementById('newPersonPan');
+  const name = nameInput.value.trim();
+  const pan = panInput.value.trim();
+  if(!name) return;
+  state.people.push({
+    id: uid('p'), ipoId: nav.ipoId, name, pan,
+    applied:false, paymentMade:false, allotmentStatus:'Payment Required', finalStatus:'Pending'
+  });
+  saveState(); nameInput.value=''; panInput.value=''; render();
+}
+function doCopy(){
+  if(!ui.copyTarget) return;
+  const source = state.people.filter(p => p.ipoId === nav.ipoId);
+  source.forEach(p => {
+    state.people.push({
+      id: uid('p'), ipoId: ui.copyTarget, name: p.name, pan: p.pan,
+      applied:false, paymentMade:false, allotmentStatus:'Payment Required', finalStatus:'Pending'
+    });
+  });
+  saveState();
+  ui.copyModal = false; ui.copyTarget = null;
+  render();
+}
+
+/* ---------- Backup export / import ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = `ipo-roster-backup-${stamp}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(parsed && Array.isArray(parsed.clients) && Array.isArray(parsed.ipos) && Array.isArray(parsed.people)){
+        state = parsed;
+        saveState();
+        go('clients');
+      } else {
+        alert('This file does not look like an IPO Roster backup.');
+      }
+    }catch(err){ alert('Could not read that file.'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- Word report generation (offline, opens in Word) ---------- */
+function generateReport(){
+  let html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+  <head><meta charset="utf-8"><title>IPO Roster Report</title>
+  <style>
+    body{font-family:Calibri,Arial,sans-serif; color:#1A2230;}
+    h1{color:#1E3A5F; margin-bottom:2px;}
+    .gen-date{color:#63697A; font-size:11px; margin-top:0;}
+    h2{color:#1E3A5F; border-bottom:1px solid #1E3A5F; padding-bottom:4px; margin-top:26px;}
+    h3{color:#333; margin-top:18px; margin-bottom:6px;}
+    table{border-collapse:collapse; width:100%; margin-bottom:14px;}
+    th,td{border:1px solid #999; padding:6px 8px; font-size:12px; text-align:left;}
+    th{background:#1E3A5F; color:#fff;}
+    .empty-note{color:#63697A; font-style:italic; font-size:12px;}
+  </style></head><body>`;
+  html += `<h1>IPO Roster Report</h1><p class="gen-date">Generated on ${new Date().toLocaleDateString('en-IN', { year:'numeric', month:'long', day:'numeric' })}</p>`;
+
+  if(!state.clients.length){
+    html += `<p class="empty-note">No clients added yet.</p>`;
+  }
+
+  state.clients.forEach(c => {
+    const budgetLabel = c.budget ? ` — Budget: ₹${Number(c.budget).toLocaleString('en-IN')}` : '';
+    html += `<h2>${esc(c.name)}${budgetLabel}</h2>`;
+    const ipos = state.ipos.filter(i=>i.clientId===c.id);
+    if(!ipos.length){ html += `<p class="empty-note">No IPOs added for this client.</p>`; }
+    ipos.forEach(ipo => {
+      html += `<h3>${esc(ipo.name)}</h3>`;
+      const people = state.people.filter(p=>p.ipoId===ipo.id);
+      if(!people.length){ html += `<p class="empty-note">No people added for this IPO.</p>`; }
+      else {
+        html += `<table><tr><th>Sr</th><th>Name</th><th>Applied</th><th>Payment Made</th><th>Allotment Status</th><th>Final Status</th></tr>`;
+        people.forEach((p,idx)=>{
+          html += `<tr><td>${idx+1}</td><td>${esc(p.name)}</td><td>${p.applied?'Yes':'No'}</td><td>${p.paymentMade?'Yes':'No'}</td><td>${esc(p.allotmentStatus||'Payment Required')}</td><td>${esc(p.finalStatus||'Pending')}</td></tr>`;
+        });
+        html += `</table>`;
+      }
+    });
+  });
+  html += `</body></html>`;
+
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `IPO-Roster-Report-${new Date().toISOString().slice(0,10)}.doc`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- boot ---------- */
+loadState();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
